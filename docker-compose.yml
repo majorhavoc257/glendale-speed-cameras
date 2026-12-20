@@ -1,0 +1,8 @@
+services:
+  glendale-speed-cameras:
+    build: .
+    image: glendale-speed-cameras:latest
+    container_name: glendale-speed-cameras
+    ports:
+      - "8088:80"
+    restart: unless-stopped
