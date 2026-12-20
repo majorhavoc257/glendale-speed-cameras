@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glendale speed cameras</title>
-<meta name="description" content="Map of Glendale, CA speed safety camera zones with live GPS alerts when you get close.">
+<title>LA County speed cameras</title>
+<meta name="description" content="Map of LA County speed safety cameras (Los Angeles, Long Beach, Glendale, Malibu) with live GPS alerts when you get close.">
 <meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap">
 <style>
-:root{--red:#c8102e;--ink:#111418;--bg:#ffffff;--mut:#5b6470;--card:#ffffffee;--line:#dfe3e8;--ok:#0a7d38;color-scheme:light}
+:root{--red:#c8102e;--org:#e07000;--gry:#6b7280;--ink:#111418;--bg:#ffffff;--mut:#5b6470;--card:#ffffffee;--line:#dfe3e8;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--ink:#f2f4f7;--bg:#15181c;--mut:#a4adb8;--card:#1d2126ee;--line:#30363d}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
@@ -26,62 +26,64 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding:calc(env(safe-area
 header h1{font-size:19px;font-weight:800;margin:0;flex:1;line-height:1.1}
 header small{display:block;font-weight:500;font-size:13px;opacity:.9}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
-button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .hbtn{background:#ffffff26;color:#fff}
+#legend{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 72px);background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px #0003;line-height:1.6}
+#legend i,.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #panel{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -4px 16px #0002}
 #row{display:flex;gap:12px;align-items:center}
 #near{flex:1}
 #near b{display:block;font-size:17px;line-height:1.2}
 #near span{color:var(--mut);font-size:14px}
-#speed{text-align:center;min-width:76px;border:3px solid var(--line);border-radius:50%;width:76px;height:76px;display:grid;place-content:center;line-height:1}
+#speed{text-align:center;border:3px solid var(--line);border-radius:50%;width:76px;height:76px;flex:none;display:grid;place-content:center;line-height:1}
 #speed b{font-size:28px;font-weight:800}
 #speed span{font-size:12px;color:var(--mut)}
 #speed.over{border-color:var(--red);color:var(--red)}
 #start{width:100%;margin-top:10px;background:var(--red);color:#fff;font-size:18px}
 #start.on{background:var(--ink);color:var(--bg)}
 #tools{display:flex;gap:8px;margin-top:8px}
-#tools button{flex:1;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px}
+#tools button{flex:1;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:0 8px}
 #alert{position:fixed;z-index:20;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);background:var(--red);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0006;display:none}
 #alert.show{display:block;animation:pulse 1s ease-in-out 3}
+#alert.warn{background:var(--org)}#alert.soon{background:#374151}
 #alert b{display:block;font-size:22px;font-weight:800;line-height:1.15}
 #alert span{font-size:16px}
 @keyframes pulse{50%{transform:scale(1.03)}}
 @media(prefers-reduced-motion:reduce){#alert.show{animation:none}}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:84vh;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0007}
 dialog::backdrop{background:#0008}
-.dh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
-.dh h2{flex:1;margin:0;font-size:20px}
+.dh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1;flex-wrap:wrap}
+.dh h2{flex:1 0 auto;margin:0;font-size:20px}
 .dh button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.dh input,.dh select{flex:1 1 140px}
 .db{padding:6px 16px 16px;overflow:auto}
 .cam{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.cam:last-child{border:0}
-.lim{flex:none;width:46px;height:56px;border:2px solid var(--ink);border-radius:6px;display:grid;place-content:center;text-align:center;line-height:1;background:#fff;color:#111}
+.lim{flex:none;width:46px;height:56px;border:2px solid #111;border-radius:6px;display:grid;place-content:center;text-align:center;line-height:1;background:#fff;color:#111}
 .lim small{font-size:8px;font-weight:700}
 .lim b{font-size:22px}
-.cam div:last-child{flex:1}
+.cam>div:last-child{flex:1}
 .cam b{display:block}
 .cam span{color:var(--mut);font-size:14px}
 label.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
 p.note{color:var(--mut);font-size:14px}
-.zone-label{background:var(--red);color:#fff;border:0;font-weight:800;font-size:13px;border-radius:8px;padding:2px 6px;box-shadow:none}
-.zone-label::before{display:none}
 .me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
-.camicon{width:30px;height:30px;border-radius:50%;background:var(--red);border:3px solid #fff;display:grid;place-content:center;color:#fff;font-weight:800;font-size:14px;box-shadow:0 2px 6px #0006}
+.camicon{width:28px;height:28px;border-radius:50%;border:3px solid #fff;display:grid;place-content:center;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 6px #0006}
 a{color:var(--red)}
 </style>
 </head>
 <body>
-<div id="map" role="application" aria-label="Map of speed camera zones"></div>
+<div id="map" role="application" aria-label="Map of speed cameras"></div>
 <header>
-  <h1>Glendale speed cameras<small id="status">9 enforcement zones</small></h1>
+  <h1>LA County speed cameras<small id="status">Loading cameras…</small></h1>
   <button class="hbtn" id="listBtn" aria-label="List all cameras">List</button>
 </header>
+<div id="legend"><div><i style="background:var(--red)"></i>Tickets</div><div><i style="background:var(--org)"></i>Warnings only</div><div><i style="background:var(--gry)"></i>Not active yet</div></div>
 <div id="alert" role="alert" aria-live="assertive"><b id="alertT"></b><span id="alertS"></span></div>
 <section id="panel">
   <div id="row">
-    <div id="near"><b id="nearT">Tap Start to track your location</b><span id="nearS">You'll get an alert as you approach a camera zone.</span></div>
+    <div id="near"><b id="nearT">Tap Start to track your location</b><span id="nearS">You'll get an alert as you approach a speed camera.</span></div>
     <div id="speed" aria-label="Your speed"><b id="spd">--</b><span>mph</span></div>
   </div>
   <button id="start">Start alerts</button>
@@ -92,7 +94,10 @@ a{color:var(--red)}
   </div>
 </section>
 
-<dialog id="listDlg"><div class="dh"><h2>Camera zones</h2><button data-close>Close</button></div><div class="db" id="camList"></div></dialog>
+<dialog id="listDlg"><div class="dh"><h2>Cameras</h2><button data-close>Close</button>
+  <input type="search" id="q" placeholder="Search street" aria-label="Search street">
+  <select id="cityF" aria-label="City"><option value="">All cities</option></select></div>
+  <div class="db" id="camList"></div></dialog>
 
 <dialog id="setDlg"><div class="dh"><h2>Settings</h2><button data-close>Close</button></div><div class="db">
   <label class="set">Alert me within
@@ -105,51 +110,52 @@ a{color:var(--red)}
   <label class="set">Spoken warning <input type="checkbox" id="voice"></label>
   <label class="set">Beep <input type="checkbox" id="beep"></label>
   <label class="set">Phone notification <input type="checkbox" id="notif"></label>
-  <label class="set">Only alert when heading toward zone <input type="checkbox" id="heading"></label>
+  <label class="set">Only alert when heading toward camera <input type="checkbox" id="heading"></label>
+  <label class="set">Also alert for cameras not active yet <input type="checkbox" id="soon"></label>
   <p class="note">Keep this app open while you drive: web apps can't track you in the background. The screen is kept awake while alerts are on. On iPhone, notifications only work after you use Share, then Add to Home Screen, and open the app from your home screen. Sound and voice work either way.</p>
-  <p class="note">Zones come from the City of Glendale's speed safety program map (AB 645 pilot). Tickets go to drivers going 11+ mph over the limit. Cameras issue warning notices for the first 60 days after they turn on. Always follow posted signs, since locations can change. <a href="https://www.glendaleca.gov/government/departments/public-works/projects/current/glendale-speed-safety-program-ab-645" target="_blank" rel="noopener">City program page</a></p>
+  <p class="note">Covers the speed camera programs in Los Angeles, Long Beach, Glendale and Malibu (PCH). Tickets go to drivers 11+ mph over the limit; each camera sends warnings only for its first 60 days. Locations come from each city's official camera map; Malibu points are placed at the named PCH cross streets. Status is as last published by each city. Always follow posted signs.</p>
+  <p class="note">Sources: <a href="https://ladot.lacity.gov/speed-safety-system" target="_blank" rel="noopener">LADOT</a> · <a href="https://www.longbeach.gov/speedsafetysystem" target="_blank" rel="noopener">Long Beach</a> · <a href="https://www.glendaleca.gov/government/departments/public-works/projects/current/glendale-speed-safety-program-ab-645" target="_blank" rel="noopener">Glendale</a> · <a href="https://www.malibucity.org" target="_blank" rel="noopener">Malibu</a></p>
 </div></dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="cameras.js"></script>
 <script>
 {
-// Enforcement segments from the City of Glendale / Kimley-Horn program map (Segment_Limits layer).
-// Speed limits are the posted limits published for each zone.
-const CAMS = [
-  {id:1, road:"Glendale Ave", from:"Glenoaks Blvd", to:"Verdugo Rd", limit:30, path:[[34.158819,-118.239921],[34.161357,-118.236072]]},
-  {id:2, road:"Brand Blvd", from:"Acacia Ave", to:"Palmer Ave", limit:25, path:[[34.132198,-118.254914],[34.134744,-118.254933]]},
-  {id:3, road:"Glenoaks Blvd", from:"Pacific Ave", to:"Central Ave", limit:40, path:[[34.15945,-118.264071],[34.159394,-118.263219],[34.159459,-118.257725]]},
-  {id:4, road:"San Fernando Rd", from:"Salem St", to:"Wilson Ave", limit:35, path:[[34.148766,-118.272808],[34.147827,-118.272324]]},
-  {id:5, road:"Glenoaks Blvd", from:"Rosedale Ave", to:"Willard Ave", limit:40, path:[[34.166514,-118.283367],[34.165469,-118.281927]]},
-  {id:6, road:"Glenoaks Blvd", from:"Western Ave", to:"Justin Ave", limit:40, path:[[34.171079,-118.289628],[34.169701,-118.287747]]},
-  {id:7, road:"Brand Blvd", from:"Harvard St", to:"Broadway", limit:25, path:[[34.144393,-118.255025],[34.146275,-118.255027]]},
-  {id:8, road:"Central Ave", from:"California Ave", to:"Lexington Dr", limit:35, path:[[34.14989,-118.257917],[34.151702,-118.257932]]},
-  {id:9, road:"Chevy Chase Dr", from:"Glenoaks Blvd", to:"Sinclair Ave", limit:30, path:[[34.151948,-118.232548],[34.152064,-118.232048],[34.153458,-118.229079]]}
-];
+const CAMS = window.CAMS || [];
 const FT = 3.28084, $ = id => document.getElementById(id);
+const ST = {
+  ticketing: {label:"Issuing tickets", color:"#c8102e", cls:""},
+  warning:   {label:"Warnings only", color:"#e07000", cls:"warn"},
+  soon:      {label:"Not active yet", color:"#6b7280", cls:"soon"}
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const name = c => c.to ? `${c.road} (${c.from} to ${c.to})` : `${c.road} ${c.from}`;
+const limTxt = c => c.limit ? `Limit ${c.limit} mph, tickets at ${c.limit + 11}+` : "Tickets at 11+ over the posted limit";
+$("status").textContent = `${CAMS.length} cameras · LA, Long Beach, Glendale, Malibu`;
 
 // ---------- settings ----------
-const DEF = {radius:"305", voice:true, beep:true, notif:true, heading:false};
+const DEF = {radius:"305", voice:true, beep:true, notif:true, heading:false, soon:true};
 let S = {...DEF};
 try { S = {...DEF, ...JSON.parse(localStorage.getItem("gsc-settings") || "{}")}; } catch(e) {}
 const save = () => { try { localStorage.setItem("gsc-settings", JSON.stringify(S)); } catch(e) {} };
+const KEYS = ["voice","beep","notif","heading","soon"];
 $("radius").value = S.radius;
-["voice","beep","notif","heading"].forEach(k => $(k).checked = S[k]);
-$("radius").addEventListener("change", e => { S.radius = e.target.value; save(); drawRings(); });
-["voice","beep","notif","heading"].forEach(k => $(k).addEventListener("change", e => {
+KEYS.forEach(k => $(k).checked = S[k]);
+$("radius").addEventListener("change", e => { S.radius = e.target.value; save(); });
+KEYS.forEach(k => $(k).addEventListener("change", e => {
   S[k] = e.target.checked; save();
   if (k === "notif" && S.notif) askNotify();
 }));
 
 // ---------- geometry ----------
-// Local flat projection (metres) around a reference latitude; fine at city scale.
 const R = 6371000, rad = d => d * Math.PI / 180;
 function toXY(lat, lng, lat0) { return [rad(lng) * R * Math.cos(rad(lat0)), rad(lat) * R]; }
 function distToPath(lat, lng, path) {
   const p = toXY(lat, lng, lat);
   let best = Infinity, bestPt = null;
-  for (let i = 0; i < path.length - 1; i++) {
-    const a = toXY(path[i][0], path[i][1], lat), b = toXY(path[i+1][0], path[i+1][1], lat);
+  const segs = path.length === 1 ? [[path[0], path[0]]] : path.slice(1).map((b, i) => [path[i], b]);
+  for (const [A, B] of segs) {
+    const a = toXY(A[0], A[1], lat), b = toXY(B[0], B[1], lat);
     const dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy;
     let t = L2 ? ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L2 : 0;
     t = Math.max(0, Math.min(1, t));
@@ -158,44 +164,55 @@ function distToPath(lat, lng, path) {
   }
   return {d: best, bearing: (Math.atan2(bestPt[0]-p[0], bestPt[1]-p[1]) * 180 / Math.PI + 360) % 360};
 }
-const mid = path => { const i = Math.floor((path.length-1)/2), a = path[i], b = path[i+1] || a; return [(a[0]+b[0])/2, (a[1]+b[1])/2]; };
+const mid = path => { if (path.length === 1) return path[0]; const i = Math.floor((path.length-1)/2), a = path[i], b = path[i+1]; return [(a[0]+b[0])/2, (a[1]+b[1])/2]; };
 function fmtDist(m) {
   const ft = m * FT;
   if (ft < 1000) return Math.round(ft / 10) * 10 + " ft";
-  return (m / 1609.34).toFixed(ft < 5280 * 2 ? 2 : 1) + " mi";
+  const mi = m / 1609.34;
+  return (mi < 2 ? mi.toFixed(2) : mi < 20 ? mi.toFixed(1) : Math.round(mi)) + " mi";
 }
-const name = c => `${c.road} (${c.from} to ${c.to})`;
 
 // ---------- map ----------
-const map = L.map("map", {zoomControl:false, attributionControl:true}).setView([34.152, -118.258], 14);
+const map = L.map("map", {zoomControl:false}).setView([34.05, -118.3], 10);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const bounds = L.latLngBounds([]);
-let rings = [];
 CAMS.forEach(c => {
+  const st = ST[c.status] || ST.soon;
   c.path.forEach(p => bounds.extend(p));
-  L.polyline(c.path, {color:"#fff", weight:13, opacity:.9}).addTo(map);
-  c.line = L.polyline(c.path, {color:"#c8102e", weight:8}).addTo(map);
-  c.marker = L.marker(mid(c.path), {icon: L.divIcon({className:"", html:`<div class="camicon">${c.limit}</div>`, iconSize:[30,30], iconAnchor:[15,15]})})
-    .addTo(map).bindPopup(`<b>${c.road}</b><br>${c.from} to ${c.to}<br>Limit ${c.limit} mph, ticketed at ${c.limit + 11}+`);
+  if (c.path.length > 1) {
+    L.polyline(c.path, {color:"#fff", weight:12, opacity:.9}).addTo(map);
+    c.line = L.polyline(c.path, {color:st.color, weight:7}).addTo(map);
+  }
+  c.marker = L.marker(mid(c.path), {icon: L.divIcon({className:"", html:`<div class="camicon" style="background:${st.color}">${c.limit || ""}</div>`, iconSize:[28,28], iconAnchor:[14,14]})})
+    .addTo(map).bindPopup(`<b>${esc(c.road)}</b><br>${esc(c.to ? c.from + " to " + c.to : c.from)}<br>${esc(c.city)} · ${st.label}<br>${limTxt(c)}${c.approx ? "<br><i>Approximate location</i>" : ""}`);
 });
-function drawRings() {
-  rings.forEach(r => r.remove());
-  rings = CAMS.map(c => L.circle(mid(c.path), {radius: +S.radius, color:"#c8102e", weight:1, fillOpacity:.06, interactive:false}).addTo(map));
-}
-drawRings();
-map.fitBounds(bounds.pad(0.15), {paddingTopLeft:[0,70], paddingBottomRight:[0,170]});
+const fitAll = () => map.fitBounds(bounds.pad(0.05), {paddingTopLeft:[0,70], paddingBottomRight:[0,170]});
+fitAll();
 
-// list
-$("camList").innerHTML = CAMS.map(c => `<div class="cam" data-id="${c.id}" tabindex="0">
-  <div class="lim"><small>SPEED<br>LIMIT</small><b>${c.limit}</b></div>
-  <div><b>${c.road}</b><span>${c.from} to ${c.to} &middot; tickets at ${c.limit+11}+ mph<span class="cd" data-d="${c.id}"></span></span></div></div>`).join("");
-$("camList").addEventListener("click", e => {
-  const el = e.target.closest(".cam"); if (!el) return;
+// ---------- list ----------
+[...new Set(CAMS.map(c => c.city))].sort().forEach(city => $("cityF").insertAdjacentHTML("beforeend", `<option>${esc(city)}</option>`));
+function renderList() {
+  const q = $("q").value.trim().toLowerCase(), city = $("cityF").value;
+  let rows = CAMS.filter(c => (!city || c.city === city) && (!q || (c.road + " " + c.from + " " + c.to).toLowerCase().includes(q)));
+  rows.sort((a, b) => a.dist != null && b.dist != null ? a.dist - b.dist : a.city.localeCompare(b.city) || a.road.localeCompare(b.road));
+  $("camList").innerHTML = rows.map(c => {
+    const st = ST[c.status] || ST.soon;
+    return `<div class="cam" data-id="${c.id}" tabindex="0">
+    <div class="lim"><small>SPEED<br>LIMIT</small><b>${c.limit || "–"}</b></div>
+    <div><b>${esc(c.road)}</b><span>${esc(c.to ? c.from + " to " + c.to : c.from)} · ${esc(c.city)}<br><span class="dot" style="background:${st.color}"></span>${st.label}${c.dist != null ? " · " + fmtDist(c.dist) + " away" : ""}</span></div></div>`;
+  }).join("") || '<p class="note">No cameras match.</p>';
+}
+$("q").addEventListener("input", renderList);
+$("cityF").addEventListener("change", renderList);
+function openCam(el) {
   const c = CAMS.find(x => x.id == el.dataset.id);
   $("listDlg").close(); follow = false;
-  map.fitBounds(c.line.getBounds().pad(1.5)); c.marker.openPopup();
-});
-$("listBtn").addEventListener("click", () => $("listDlg").showModal());
+  if (c.line) map.fitBounds(c.line.getBounds().pad(1.5)); else map.setView(c.path[0], 16);
+  c.marker.openPopup();
+}
+$("camList").addEventListener("click", e => { const el = e.target.closest(".cam"); if (el) openCam(el); });
+$("camList").addEventListener("keydown", e => { const el = e.target.closest(".cam"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCam(el); } });
+$("listBtn").addEventListener("click", () => { renderList(); $("listDlg").showModal(); });
 $("setBtn").addEventListener("click", () => $("setDlg").showModal());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
@@ -231,33 +248,34 @@ async function notify(title, body) {
     else new Notification(title, {body, icon:"icon-192.png"});
   } catch(e) {}
 }
+const sayRoad = r => r.replace(/^([NSEW]) /, (m, d) => ({N:"North ",S:"South ",E:"East ",W:"West "}[d]))
+  .replace(/\bBlvd\b|\bBl\b/,"Boulevard").replace(/\bAve\b/,"Avenue").replace(/\bRd\b/,"Road").replace(/\bDr\b/,"Drive").replace(/\bSt\b/,"Street").replace(/\bHwy\b/,"Highway");
 let alertTimer = 0;
 function fireAlert(c, dist) {
+  const st = ST[c.status] || ST.soon;
   const title = `Speed camera ${dist < 20 ? "here" : "in " + fmtDist(dist)}`;
-  const body = `${name(c)}. Limit ${c.limit} mph.`;
+  const body = `${name(c)}. ${c.limit ? "Limit " + c.limit + " mph. " : ""}${st.label}.`;
   $("alertT").textContent = title; $("alertS").textContent = body;
-  const a = $("alert"); a.classList.remove("show"); void a.offsetWidth; a.classList.add("show");
+  const a = $("alert"); a.className = st.cls; void a.offsetWidth; a.classList.add("show");
   clearTimeout(alertTimer); alertTimer = setTimeout(() => a.classList.remove("show"), 9000);
   beep();
-  speak(`Speed camera ahead on ${c.road.replace(/Blvd/,"Boulevard").replace(/Ave/,"Avenue").replace(/ Rd/," Road").replace(/ Dr/," Drive")}. Limit ${c.limit}.`);
+  speak(`Speed camera ahead on ${sayRoad(c.road)}.${c.limit ? " Limit " + c.limit + "." : ""}`);
   try { navigator.vibrate && navigator.vibrate([400,150,400]); } catch(e) {}
   notify(title, body);
 }
 $("alert").addEventListener("click", () => $("alert").classList.remove("show"));
-$("testBtn").addEventListener("click", async () => { unlockAudio(); await askNotify(); fireAlert(CAMS[2], 300); });
+$("testBtn").addEventListener("click", async () => { unlockAudio(); await askNotify(); fireAlert(CAMS.find(c => c.status === "ticketing") || CAMS[0], 300); });
 
 // ---------- tracking ----------
 let watchId = null, meMarker = null, accCircle = null, follow = true, wake = null, last = null;
 const inside = new Set();
 async function keepAwake() {
-  try { if ("wakeLock" in navigator && document.visibilityState === "visible") { wake = await navigator.wakeLock.request("screen"); } } catch(e) {}
+  try { if ("wakeLock" in navigator && document.visibilityState === "visible") wake = await navigator.wakeLock.request("screen"); } catch(e) {}
 }
 document.addEventListener("visibilitychange", () => { if (watchId !== null && document.visibilityState === "visible") keepAwake(); });
-
-function headingOk(hd, bearing) {
-  if (!S.heading || hd == null || isNaN(hd)) return true;
-  const diff = Math.abs(((hd - bearing) + 540) % 360 - 180);
-  return diff < 70;
+function headingOk(hd, bearing, d) {
+  if (!S.heading || hd == null || isNaN(hd) || d < 40) return true;
+  return Math.abs(((hd - bearing) + 540) % 360 - 180) < 70;
 }
 function onPos(pos) {
   const {latitude:lat, longitude:lng, accuracy, speed, heading} = pos.coords;
@@ -265,7 +283,7 @@ function onPos(pos) {
   if (!meMarker) {
     meMarker = L.marker(ll, {icon: L.divIcon({className:"", html:'<div class="me"></div>', iconSize:[22,22], iconAnchor:[11,11]}), zIndexOffset:1000}).addTo(map);
     accCircle = L.circle(ll, {radius:accuracy, color:"#1a73e8", weight:1, fillOpacity:.08, interactive:false}).addTo(map);
-    map.setView(ll, 16);
+    map.setView(ll, 15);
   } else { meMarker.setLatLng(ll); accCircle.setLatLng(ll).setRadius(accuracy); if (follow) map.panTo(ll); }
 
   let hd = heading;
@@ -280,19 +298,19 @@ function onPos(pos) {
   CAMS.forEach(c => {
     const {d, bearing} = distToPath(lat, lng, c.path);
     c.dist = d;
-    if (!nearest || d < nearest.dist) nearest = c;
-    if (!inside.has(c.id) && d <= r && headingOk(hd, bearing)) { inside.add(c.id); fireAlert(c, d); }
+    const eligible = S.soon || c.status !== "soon";
+    if (eligible && (!nearest || d < nearest.dist)) nearest = c;
+    if (eligible && !inside.has(c.id) && d <= r && headingOk(hd, bearing, d)) { inside.add(c.id); fireAlert(c, d); }
     else if (inside.has(c.id) && d > r + 150) inside.delete(c.id);
-    c.line.setStyle({color: d <= r ? "#ff7a00" : "#c8102e"});
   });
-  document.querySelectorAll(".cd").forEach(el => { const c = CAMS.find(x => x.id == el.dataset.d); el.textContent = " · " + fmtDist(c.dist) + " away"; });
 
   const mph = speed != null && !isNaN(speed) && speed >= 0 ? Math.round(speed * 2.23694) : null;
   $("spd").textContent = mph == null ? "--" : mph;
-  const zone = nearest.dist <= 40 ? nearest : null;
-  $("speed").classList.toggle("over", !!(zone && mph != null && mph > zone.limit));
-  $("nearT").textContent = zone ? `In camera zone: ${nearest.road}` : `Nearest: ${nearest.road}, ${fmtDist(nearest.dist)}`;
-  $("nearS").textContent = `${nearest.from} to ${nearest.to} · limit ${nearest.limit} mph` + (accuracy > 60 ? ` · GPS weak (±${Math.round(accuracy*FT)} ft)` : "");
+  if (!nearest) return;
+  const zone = nearest.dist <= 60 ? nearest : null;
+  $("speed").classList.toggle("over", !!(zone && zone.limit && mph != null && mph > zone.limit));
+  $("nearT").textContent = zone ? `At camera: ${nearest.road}` : `Nearest: ${nearest.road}, ${fmtDist(nearest.dist)}`;
+  $("nearS").textContent = `${nearest.to ? nearest.from + " to " + nearest.to : nearest.from} · ${(ST[nearest.status] || ST.soon).label}` + (nearest.limit ? ` · ${nearest.limit} mph` : "") + (accuracy > 60 ? ` · GPS weak (±${Math.round(accuracy*FT)} ft)` : "");
   $("status").textContent = "Alerts on · tracking";
 }
 function onErr(err) {
@@ -317,11 +335,8 @@ function stop() {
   $("status").textContent = "Alerts off"; $("nearT").textContent = "Alerts are off"; $("nearS").textContent = "Tap Start to track your location.";
 }
 $("start").addEventListener("click", () => watchId === null ? start() : stop());
-$("centerBtn").addEventListener("click", () => { follow = true; if (meMarker) map.setView(meMarker.getLatLng(), 16); else map.fitBounds(bounds.pad(0.15)); });
+$("centerBtn").addEventListener("click", () => { follow = true; if (meMarker) map.setView(meMarker.getLatLng(), 15); else fitAll(); });
 map.on("dragstart", () => { follow = false; });
-
-// expose for testing
-window.__gsc = {CAMS, distToPath, onPos};
 
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

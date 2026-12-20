@@ -1,10 +1,10 @@
-# Glendale speed cameras
+# LA County speed cameras
 
-A phone web app that maps the City of Glendale, CA speed safety camera zones (AB 645 pilot) and warns you when you get close, using your phone's GPS.
+A phone web app that maps the speed safety cameras in Los Angeles, Long Beach, Glendale and Malibu (PCH) and warns you when you get close, using your phone's GPS.
 
 Open the GitHub Pages link on your phone, tap **Start alerts**, and allow location access. On iPhone, use Share > Add to Home Screen to get notifications.
 
-Zone geometry comes from the City's program map (Segment_Limits layer). Always follow posted signs.
+Camera data lives in `cameras.js`. Sources: LADOT Camera System map layer, City of Long Beach device map, City of Glendale segment map, and Malibu's published PCH cross streets (approximate). Each camera is marked as issuing tickets, warnings only, or not active yet, as last published by the city. Always follow posted signs.
 
 ## Run with Docker
 

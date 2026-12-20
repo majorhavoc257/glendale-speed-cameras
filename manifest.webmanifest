@@ -1,7 +1,7 @@
 {
-  "name": "Glendale Speed Cameras",
+  "name": "LA County Speed Cameras",
   "short_name": "Speed Cams",
-  "description": "Map of Glendale, CA speed camera zones with GPS alerts.",
+  "description": "Map of LA County speed cameras with GPS alerts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
