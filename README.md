@@ -8,8 +8,11 @@ Camera data lives in `cameras.js`. Sources: LADOT Camera System map layer, City 
 
 ## Run with Docker
 
+Prebuilt image (built by GitHub Actions on every push): `ghcr.io/majorhavoc257/glendale-speed-cameras:latest`
+
 ```sh
-docker compose up -d --build
+docker compose up -d          # pulls the prebuilt image
+docker compose up -d --build  # or build locally
 ```
 
 The app is then served on port 8088. Phones only share GPS with **https** sites, so put it behind an https reverse proxy (for example Nginx Proxy Manager, Caddy, Traefik, or a Cloudflare Tunnel) before opening it on your phone. Plain `http://<server-ip>:8088` will show the map but can't track your location.

@@ -1,8 +1,8 @@
 services:
   glendale-speed-cameras:
+    image: ghcr.io/majorhavoc257/glendale-speed-cameras:latest
     build: .
-    image: glendale-speed-cameras:latest
-    container_name: glendale-speed-cameras
+    container_name: la-speed-cameras
     ports:
       - "8088:80"
     restart: unless-stopped
