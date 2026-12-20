@@ -1,0 +1,14 @@
+{
+  "name": "Glendale Speed Cameras",
+  "short_name": "Speed Cams",
+  "description": "Map of Glendale, CA speed camera zones with GPS alerts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#c8102e",
+  "theme_color": "#c8102e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
