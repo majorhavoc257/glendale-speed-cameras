@@ -1,10 +1,10 @@
 # LA County speed cameras
 
-A phone web app that maps the speed safety cameras in Los Angeles, Long Beach, Glendale and Malibu (PCH) and warns you when you get close, using your phone's GPS.
+A phone web app that maps the speed safety cameras in Los Angeles, Long Beach, Glendale and Malibu (PCH), plus Flock license plate cameras across LA County, and warns you as you approach (at distances you choose), using your phone's GPS.
 
 Open the GitHub Pages link on your phone, tap **Start alerts**, and allow location access. On iPhone, use Share > Add to Home Screen to get notifications.
 
-Camera data lives in `cameras.js`. Sources: LADOT Camera System map layer, City of Long Beach device map, City of Glendale segment map, and Malibu's published PCH cross streets (approximate). Each camera is marked as issuing tickets, warnings only, or not active yet, as last published by the city. Always follow posted signs.
+Speed camera data lives in `cameras.js`; Flock camera locations (from DeFlock / OpenStreetMap) live in `flock.js`. Sources: LADOT Camera System map layer, City of Long Beach device map, City of Glendale segment map, and Malibu's published PCH cross streets (approximate). Each camera is marked as issuing tickets, warnings only, or not active yet, as last published by the city. Always follow posted signs.
 
 ## Run with Docker
 

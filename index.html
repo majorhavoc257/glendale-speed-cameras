@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LA County speed cameras</title>
-<meta name="description" content="Map of LA County speed safety cameras (Los Angeles, Long Beach, Glendale, Malibu) with live GPS alerts when you get close.">
-<meta name="theme-color" content="#c8102e">
+<title>LA Speed Cams</title>
+<meta name="description" content="Map of LA County speed safety cameras and Flock license plate cameras, with GPS alerts as you approach.">
+<meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,329 +15,583 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--red:#c8102e;--org:#e07000;--gry:#6b7280;--ink:#111418;--bg:#ffffff;--mut:#5b6470;--card:#ffffffee;--line:#dfe3e8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--ink:#f2f4f7;--bg:#15181c;--mut:#a4adb8;--card:#1d2126ee;--line:#30363d}}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
-#map{position:fixed;inset:0;z-index:0;background:#dde3e8}
-header{position:fixed;z-index:10;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;gap:8px;align-items:center;background:var(--red);color:#fff;box-shadow:0 2px 10px #0003}
-header h1{font-size:19px;font-weight:800;margin:0;flex:1;line-height:1.1}
-header small{display:block;font-weight:500;font-size:13px;opacity:.9}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
-.hbtn{background:#ffffff26;color:#fff}
-#legend{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 72px);background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px #0003;line-height:1.6}
-#legend i,.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-#panel{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -4px 16px #0002}
-#row{display:flex;gap:12px;align-items:center}
-#near{flex:1}
-#near b{display:block;font-size:17px;line-height:1.2}
-#near span{color:var(--mut);font-size:14px}
-#speed{text-align:center;border:3px solid var(--line);border-radius:50%;width:76px;height:76px;flex:none;display:grid;place-content:center;line-height:1}
-#speed b{font-size:28px;font-weight:800}
-#speed span{font-size:12px;color:var(--mut)}
-#speed.over{border-color:var(--red);color:var(--red)}
-#start{width:100%;margin-top:10px;background:var(--red);color:#fff;font-size:18px}
-#start.on{background:var(--ink);color:var(--bg)}
-#tools{display:flex;gap:8px;margin-top:8px}
-#tools button{flex:1;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:0 8px}
-#alert{position:fixed;z-index:20;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);background:var(--red);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0006;display:none}
-#alert.show{display:block;animation:pulse 1s ease-in-out 3}
-#alert.warn{background:var(--org)}#alert.soon{background:#374151}
-#alert b{display:block;font-size:22px;font-weight:800;line-height:1.15}
-#alert span{font-size:16px}
-@keyframes pulse{50%{transform:scale(1.03)}}
+:root{
+  --red:#e5243b;--org:#f08a00;--gry:#8a93a0;--flock:#7c5cff;--blue:#1a73e8;
+  --bg:#ffffff;--ink:#0f1115;--mut:#5f6773;--line:#e6e8ec;--soft:#f3f4f6;--glass:rgba(255,255,255,.92);
+  --shadow:0 6px 24px rgba(0,0,0,.14);color-scheme:light
+}
+:root[data-dark]{--bg:#16191e;--ink:#f3f4f6;--mut:#a3abb7;--line:#2b3038;--soft:#20242b;--glass:rgba(22,25,30,.92);--shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;z-index:0;background:#d9dee4}
+:root[data-dark] #map{background:#1b1f24}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #ffbf00;outline-offset:2px}
+
+/* top bar */
+#top{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+.pill{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--shadow);border-radius:16px}
+#brand{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:48px}
+#brand .logo{width:28px;height:28px;border-radius:8px;background:var(--red);display:grid;place-content:center;color:#fff;flex:none}
+#brand .logo svg{width:18px;height:18px}
+#brand b{display:block;font-size:15px;font-weight:700;line-height:1.1}
+#brand small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:48px;height:48px;display:grid;place-content:center}
+
+/* alert banner */
+#alert{position:fixed;z-index:30;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 68px);border-radius:18px;padding:14px 16px;color:#fff;background:var(--red);box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;gap:12px;align-items:center}
+#alert.show{display:flex;animation:pop .35s ease-out}
+#alert.warning{background:#c86f00}#alert.soon{background:#4b5563}#alert.flock{background:#5b3fe0}#alert.speed{background:#b00020}
+#alert .big{font-size:26px;font-weight:800;line-height:1;white-space:nowrap}
+#alert b{display:block;font-size:16px;line-height:1.2}
+#alert span{font-size:14px;opacity:.92}
+@keyframes pop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#alert.show{animation:none}}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:84vh;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0007}
-dialog::backdrop{background:#0008}
-.dh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1;flex-wrap:wrap}
-.dh h2{flex:1 0 auto;margin:0;font-size:20px}
-.dh button{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.dh input,.dh select{flex:1 1 140px}
-.db{padding:6px 16px 16px;overflow:auto}
-.cam{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.lim{flex:none;width:46px;height:56px;border:2px solid #111;border-radius:6px;display:grid;place-content:center;text-align:center;line-height:1;background:#fff;color:#111}
-.lim small{font-size:8px;font-weight:700}
-.lim b{font-size:22px}
-.cam>div:last-child{flex:1}
-.cam b{display:block}
-.cam span{color:var(--mut);font-size:14px}
-label.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
-p.note{color:var(--mut);font-size:14px}
-.me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
-.camicon{width:28px;height:28px;border-radius:50%;border:3px solid #fff;display:grid;place-content:center;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 6px #0006}
-a{color:var(--red)}
+
+/* bottom drive panel */
+#panel{position:fixed;z-index:10;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);padding:14px;border-radius:22px}
+#next{display:flex;gap:14px;align-items:center}
+#gauge{width:72px;height:72px;border-radius:50%;border:4px solid var(--line);display:grid;place-content:center;text-align:center;line-height:1;flex:none;transition:border-color .2s,color .2s}
+#gauge b{font-size:26px;font-weight:800}
+#gauge span{font-size:11px;color:var(--mut);font-weight:600}
+#gauge.over{border-color:var(--red);color:var(--red)}
+#info{flex:1}
+#dist{font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+#road{font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sub{font-size:13px;color:var(--mut);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#actions{display:flex;gap:8px;margin-top:12px}
+#start{flex:1;background:var(--red);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px}
+#start.on{background:var(--ink);color:var(--bg)}
+.sq{width:52px;height:52px;border-radius:16px;background:var(--soft);display:grid;place-content:center}
+.sq.active{color:var(--red)}
+
+/* sheets */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+dialog[open]{display:flex;flex-direction:column;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.sh{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
+.sh h2{flex:1;margin:0;font-size:21px;font-weight:800}
+.sh button{width:44px;height:44px;display:grid;place-content:center;background:var(--soft);border-radius:50%}
+.sb:focus{outline:none}.sb{padding:0 16px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
+h3{font-size:13px;font-weight:700;color:var(--mut);margin:18px 0 6px}
+.group{background:var(--soft);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:52px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;font-size:15px}
+.row .t span{display:block;font-size:13px;color:var(--mut)}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:#c5cad1;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw:checked{background:#34c759}.sw:checked::after{transform:translateX(20px)}
+.dots{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}
+.dots{gap:6px!important;padding:12px 10px!important}.dots label{flex:1 1 52px;text-align:center;padding:10px 2px;white-space:nowrap;border-radius:12px;border:2px solid var(--line);font-weight:600;font-size:14px;cursor:pointer;background:var(--bg);position:relative}
+.dots input{position:absolute;opacity:0;pointer-events:none}
+.dots label:has(input:checked){border-color:var(--red);color:var(--red)}
+select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{background:var(--red);color:#fff;font-weight:700;padding:0 16px;border-radius:12px}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut);margin:8px 2px}
+.note a{color:inherit}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+#search{width:100%;font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:0 14px;background:var(--soft);color:var(--ink)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.tabs button{flex:none;padding:0 14px;min-height:36px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cam{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.lim{flex:none;width:42px;height:50px;border:2px solid #111;border-radius:6px;display:grid;place-content:center;text-align:center;line-height:1;background:#fff;color:#111}
+.lim small{font-size:7px;font-weight:800}.lim b{font-size:19px;font-weight:800}
+.cam .t{flex:1}.cam .t b{display:block;font-weight:600}.cam .t span{font-size:13px;color:var(--mut)}
+.cam .d{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.log{margin:0;padding:0;list-style:none}
+.log>li{padding:12px 14px;border-top:1px solid var(--line)}.log>li:first-child{border:0}
+.log b{font-weight:700}.log span{color:var(--mut);font-size:13px}
+.log ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.steps{display:grid;gap:10px;margin-top:8px}
+.step{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--soft)}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-content:center;font-weight:800;flex:none}
+.step.done .n{background:#34c759;color:#fff}
+.step .t{flex:1}.step .t b{display:block}.step .t span{font-size:13px;color:var(--mut)}
+.ok{color:#1f9d4c!important;font-weight:700}.bad{color:var(--red)!important;font-weight:700}
+[hidden]{display:none!important}
+
+/* map markers */
+.me{width:22px;height:22px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 7px rgba(26,115,232,.25),0 2px 6px rgba(0,0,0,.4)}
+.zlow .cm{width:14px;height:14px;font-size:0;border-width:2px}
+.cm{transition:width .15s,height .15s;width:30px;height:30px;border-radius:50%;border:3px solid #fff;display:grid;place-content:center;color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.leaflet-popup-content-wrapper{border-radius:14px;background:var(--bg);color:var(--ink)}
+.leaflet-popup-tip{background:var(--bg)}
+.leaflet-popup-content{margin:12px 14px;font:14px/1.4 Inter,system-ui,sans-serif}
+.leaflet-popup-content b{font-size:15px}
+.leaflet-control-attribution{font-size:10px}
+.leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 182px)}
+:root[data-dark] .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#bbb}
+:root[data-dark] .leaflet-control-attribution a{color:#ddd}
 </style>
 </head>
 <body>
-<div id="map" role="application" aria-label="Map of speed cameras"></div>
-<header>
-  <h1>LA County speed cameras<small id="status">Loading cameras…</small></h1>
-  <button class="hbtn" id="listBtn" aria-label="List all cameras">List</button>
-</header>
-<div id="legend"><div><i style="background:var(--red)"></i>Tickets</div><div><i style="background:var(--org)"></i>Warnings only</div><div><i style="background:var(--gry)"></i>Not active yet</div></div>
-<div id="alert" role="alert" aria-live="assertive"><b id="alertT"></b><span id="alertS"></span></div>
-<section id="panel">
-  <div id="row">
-    <div id="near"><b id="nearT">Tap Start to track your location</b><span id="nearS">You'll get an alert as you approach a speed camera.</span></div>
-    <div id="speed" aria-label="Your speed"><b id="spd">--</b><span>mph</span></div>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h11l3 3v4l-3 3H3z"/><path d="M17 10l4-2v8l-4-2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+</svg>
+
+<div id="map" role="application" aria-label="Map of cameras"></div>
+
+<div id="top">
+  <div id="brand" class="pill"><div class="logo"><svg><use href="#i-cam"/></svg></div><div><b>LA Speed Cams</b><small id="status">Loading…</small></div></div>
+  <button class="pill ibtn" id="layersBtn" aria-label="Map layers"><svg><use href="#i-layers"/></svg></button>
+  <button class="pill ibtn" id="setBtn" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+</div>
+
+<div id="alert" role="alert" aria-live="assertive"><div class="big" id="alertBig"></div><div><b id="alertT"></b><span id="alertS"></span></div></div>
+
+<section id="panel" class="pill" aria-label="Drive panel">
+  <div id="next">
+    <div id="gauge" aria-label="Your speed"><b id="spd">--</b><span>MPH</span></div>
+    <div id="info">
+      <div id="dist">Ready</div>
+      <div id="road">Tap Start to begin alerts</div>
+      <div id="sub">Keep the app open while you drive</div>
+    </div>
   </div>
-  <button id="start">Start alerts</button>
-  <div id="tools">
-    <button id="centerBtn">Recenter</button>
-    <button id="testBtn">Test alert</button>
-    <button id="setBtn">Settings</button>
+  <div id="actions">
+    <button id="start"><svg><use href="#i-play"/></svg><span>Start</span></button>
+    <button class="sq" id="listBtn" aria-label="Camera list"><svg><use href="#i-list"/></svg></button>
+    <button class="sq" id="centerBtn" aria-label="Recenter on me"><svg><use href="#i-loc"/></svg></button>
+    <button class="sq" id="muteBtn" aria-label="Mute sound"><svg><use href="#i-vol"/></svg></button>
   </div>
 </section>
 
-<dialog id="listDlg"><div class="dh"><h2>Cameras</h2><button data-close>Close</button>
-  <input type="search" id="q" placeholder="Search street" aria-label="Search street">
-  <select id="cityF" aria-label="City"><option value="">All cities</option></select></div>
-  <div class="db" id="camList"></div></dialog>
+<!-- layers -->
+<dialog id="layersDlg" aria-labelledby="lt"><div class="sh"><h2 id="lt">Map layers</h2><button data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div><div class="sb" tabindex="-1" autofocus>
+  <div class="group">
+    <label class="row"><span class="dot" style="background:var(--red)"></span><span class="t"><b>Speed cameras</b><span id="speedCount"></span></span><input type="checkbox" class="sw" id="layerSpeed"></label>
+    <label class="row"><span class="dot" style="background:var(--flock)"></span><span class="t"><b>Flock license plate cameras</b><span id="flockCount"></span></span><input type="checkbox" class="sw" id="layerFlock"></label>
+  </div>
+  <h3>Speed camera status</h3>
+  <div class="group">
+    <div class="row"><span class="dot" style="background:var(--red)"></span><span class="t"><b>Issuing tickets</b><span>11+ mph over the limit</span></span></div>
+    <div class="row"><span class="dot" style="background:var(--org)"></span><span class="t"><b>Warnings only</b><span>First 60 days after a camera turns on</span></span></div>
+    <div class="row"><span class="dot" style="background:var(--gry)"></span><span class="t"><b>Not active yet</b><span>Installed or planned</span></span></div>
+  </div>
+  <h3>Map style</h3>
+  <div class="group"><div class="row"><span class="t"><b>Theme</b></span>
+    <select id="theme" aria-label="Map theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+</div></dialog>
 
-<dialog id="setDlg"><div class="dh"><h2>Settings</h2><button data-close>Close</button></div><div class="db">
-  <label class="set">Alert me within
-    <select id="radius">
-      <option value="152">500 ft</option>
-      <option value="305">1,000 ft</option>
-      <option value="402">1/4 mile</option>
-      <option value="805">1/2 mile</option>
-    </select></label>
-  <label class="set">Spoken warning <input type="checkbox" id="voice"></label>
-  <label class="set">Beep <input type="checkbox" id="beep"></label>
-  <label class="set">Phone notification <input type="checkbox" id="notif"></label>
-  <label class="set">Only alert when heading toward camera <input type="checkbox" id="heading"></label>
-  <label class="set">Also alert for cameras not active yet <input type="checkbox" id="soon"></label>
-  <p class="note">Keep this app open while you drive: web apps can't track you in the background. The screen is kept awake while alerts are on. On iPhone, notifications only work after you use Share, then Add to Home Screen, and open the app from your home screen. Sound and voice work either way.</p>
-  <p class="note">Covers the speed camera programs in Los Angeles, Long Beach, Glendale and Malibu (PCH). Tickets go to drivers 11+ mph over the limit; each camera sends warnings only for its first 60 days. Locations come from each city's official camera map; Malibu points are placed at the named PCH cross streets. Status is as last published by each city. Always follow posted signs.</p>
-  <p class="note">Sources: <a href="https://ladot.lacity.gov/speed-safety-system" target="_blank" rel="noopener">LADOT</a> · <a href="https://www.longbeach.gov/speedsafetysystem" target="_blank" rel="noopener">Long Beach</a> · <a href="https://www.glendaleca.gov/government/departments/public-works/projects/current/glendale-speed-safety-program-ab-645" target="_blank" rel="noopener">Glendale</a> · <a href="https://www.malibucity.org" target="_blank" rel="noopener">Malibu</a></p>
+<!-- list -->
+<dialog id="listDlg" aria-labelledby="ct"><div class="sh"><h2 id="ct">Speed cameras</h2><button data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div><div class="sb" tabindex="-1" autofocus>
+  <input type="search" id="search" placeholder="Search a street" aria-label="Search a street">
+  <div class="tabs" id="cityTabs" role="group" aria-label="Filter by city"></div>
+  <div id="camList"></div>
+</div></dialog>
+
+<!-- settings -->
+<dialog id="setDlg" aria-labelledby="st"><div class="sh"><h2 id="st">Settings</h2><button data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div><div class="sb" tabindex="-1" autofocus>
+  <h3>Warn me at</h3>
+  <div class="group"><div class="dots" id="thresholds"></div></div>
+  <p class="note">Pick as many as you like. You get one alert at each distance as you approach a speed camera.</p>
+
+  <h3>How to alert me</h3>
+  <div class="group">
+    <label class="row"><span class="t"><b>Spoken warning</b><span>"Speed camera in half a mile, limit 35"</span></span><input type="checkbox" class="sw" id="voice"></label>
+    <label class="row"><span class="t"><b>Chime</b></span><input type="checkbox" class="sw" id="beep"></label>
+    <label class="row"><span class="t"><b>Vibrate</b><span>Android only</span></span><input type="checkbox" class="sw" id="vibrate"></label>
+    <div class="row"><span class="t"><b>Phone notifications</b><span id="notifState">Checking…</span></span><button class="btn" id="notifBtn">Allow</button></div>
+  </div>
+
+  <h3>Which cameras</h3>
+  <div class="group">
+    <label class="row"><span class="t"><b>Cameras not active yet</b><span>Also warn for cameras that don't ticket yet</span></span><input type="checkbox" class="sw" id="soon"></label>
+    <label class="row"><span class="t"><b>Flock cameras</b><span>Quick chime when you pass a Flock license plate camera</span></span><input type="checkbox" class="sw" id="flockAlerts"></label>
+    <label class="row"><span class="t"><b>Only when heading toward it</b><span>Skips cameras behind you</span></span><input type="checkbox" class="sw" id="heading"></label>
+  </div>
+
+  <h3>While driving</h3>
+  <div class="group">
+    <label class="row"><span class="t"><b>Speeding warning</b><span>Warns if you're 5+ over the limit at a speed camera</span></span><input type="checkbox" class="sw" id="overWarn"></label>
+    <label class="row"><span class="t"><b>Keep screen on</b></span><input type="checkbox" class="sw" id="awake"></label>
+    <div class="row"><span class="t"><b>Test alert</b><span>See and hear what an alert is like</span></span><button class="btn ghost" id="testBtn">Test</button></div>
+  </div>
+
+  <h3>Setup</h3>
+  <div class="group"><div class="row"><span class="t"><b>Setup guide</b><span>Location, notifications and Home Screen</span></span><button class="btn ghost" id="setupBtn">Open</button></div></div>
+
+  <h3>What's new</h3>
+  <div class="group"><ul class="log" id="changelog"></ul></div>
+
+  <h3>About the data</h3>
+  <p class="note" id="about"></p>
+  <p class="note">Sources: <a href="https://ladot.lacity.gov/speed-safety-system" target="_blank" rel="noopener">LADOT</a>, <a href="https://www.longbeach.gov/speedsafetysystem" target="_blank" rel="noopener">Long Beach</a>, <a href="https://www.glendaleca.gov/government/departments/public-works/projects/current/glendale-speed-safety-program-ab-645" target="_blank" rel="noopener">Glendale</a>, <a href="https://www.malibucity.org" target="_blank" rel="noopener">Malibu</a>, <a href="https://deflock.org" target="_blank" rel="noopener">DeFlock</a> / OpenStreetMap. Always follow posted signs.</p>
+</div></dialog>
+
+<!-- onboarding -->
+<dialog id="setupDlg" aria-labelledby="ot"><div class="sh"><h2 id="ot">Get set up</h2><button data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div><div class="sb" tabindex="-1" autofocus>
+  <p class="note">Three quick steps so alerts work on the road.</p>
+  <div class="steps">
+    <div class="step" id="stepLoc"><div class="n">1</div><div class="t"><b>Allow location</b><span id="locState">Needed to know when you're near a camera</span></div><button class="btn" id="locBtn">Allow</button></div>
+    <div class="step" id="stepNotif"><div class="n">2</div><div class="t"><b>Allow notifications</b><span id="notifState2">Shows alerts as banners, even over other apps</span></div><button class="btn" id="notifBtn2">Allow</button></div>
+    <div class="step" id="stepHome"><div class="n">3</div><div class="t"><b>Add to Home Screen</b><span id="homeState">iPhone: tap Share, then Add to Home Screen, and open it from there. Android: menu, then Install app.</span></div></div>
+  </div>
+  <p class="note">Web apps can't track you in the background, so keep this app open on screen while you drive. If you briefly switch apps, notifications still pop up.</p>
+  <button class="btn" style="width:100%;min-height:50px;margin-top:8px" data-close>Done</button>
 </div></dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="cameras.js"></script>
+<script src="flock.js"></script>
 <script>
 {
+const VERSION = "2.0";
+const CHANGELOG = [
+  {v:"2.0", date:"Dec 24, 2026", items:[
+    "All-new, cleaner design with a simple drive panel",
+    "Warn at several distances: 1 mile, ½ mile, ¼ mile, 1,000 ft and 500 ft",
+    "New map layer with 2,689 Flock license plate cameras in LA County",
+    "Optional chime when you pass a Flock camera",
+    "Setup guide for location, notifications and Home Screen",
+    "Speeding warning at cameras, mute button, light and dark maps",
+    "Camera statuses refreshed: 42 cameras now issuing tickets"]},
+  {v:"1.1", date:"Dec 19, 2026", items:["Expanded to LA County: Los Angeles, Long Beach and Malibu", "Camera status colors, search and city filter"]},
+  {v:"1.0", date:"Dec 19, 2026", items:["First version: Glendale's 9 speed camera zones with GPS alerts"]}
+];
+const $ = id => document.getElementById(id);
+const FT = 3.28084, MI = 1609.34;
 const CAMS = window.CAMS || [];
-const FT = 3.28084, $ = id => document.getElementById(id);
 const ST = {
-  ticketing: {label:"Issuing tickets", color:"#c8102e", cls:""},
-  warning:   {label:"Warnings only", color:"#e07000", cls:"warn"},
-  soon:      {label:"Not active yet", color:"#6b7280", cls:"soon"}
+  ticketing:{label:"Issuing tickets", color:"#e5243b"},
+  warning:{label:"Warnings only", color:"#f08a00"},
+  soon:{label:"Not active yet", color:"#8a93a0"}
 };
+const THRESH = [{m:1609, label:"1 mi", say:"1 mile"}, {m:805, label:"½ mi", say:"half a mile"}, {m:402, label:"¼ mi", say:"a quarter mile"}, {m:305, label:"1,000 ft", say:"1,000 feet"}, {m:152, label:"500 ft", say:"500 feet"}];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const name = c => c.to ? `${c.road} (${c.from} to ${c.to})` : `${c.road} ${c.from}`;
-const limTxt = c => c.limit ? `Limit ${c.limit} mph, tickets at ${c.limit + 11}+` : "Tickets at 11+ over the posted limit";
-$("status").textContent = `${CAMS.length} cameras · LA, Long Beach, Glendale, Malibu`;
+const seg = c => c.to ? `${c.from} to ${c.to}` : c.from;
+
+// ---------- Flock data ----------
+const FLOCK = [];
+{ const s = window.FLOCK_ENC || ""; for (let i = 0; i + 7 <= s.length; i += 7) FLOCK.push([33 + parseInt(s.slice(i, i+4), 36) / 1e4, -119 + parseInt(s.slice(i+4, i+7), 36) / 1e4]); }
 
 // ---------- settings ----------
-const DEF = {radius:"305", voice:true, beep:true, notif:true, heading:false, soon:true};
+const DEF = {th:[805,402,152], voice:true, beep:true, vibrate:true, soon:false, flockAlerts:false, heading:true, overWarn:true, awake:true, layerSpeed:true, layerFlock:true, theme:"auto", muted:false, onboarded:false};
 let S = {...DEF};
-try { S = {...DEF, ...JSON.parse(localStorage.getItem("gsc-settings") || "{}")}; } catch(e) {}
+try { const o = JSON.parse(localStorage.getItem("gsc-settings") || "{}"); S = {...DEF, ...o}; if (!Array.isArray(S.th) || !S.th.length) S.th = DEF.th.slice(); } catch(e) {}
 const save = () => { try { localStorage.setItem("gsc-settings", JSON.stringify(S)); } catch(e) {} };
-const KEYS = ["voice","beep","notif","heading","soon"];
-$("radius").value = S.radius;
-KEYS.forEach(k => $(k).checked = S[k]);
-$("radius").addEventListener("change", e => { S.radius = e.target.value; save(); });
-KEYS.forEach(k => $(k).addEventListener("change", e => {
-  S[k] = e.target.checked; save();
-  if (k === "notif" && S.notif) askNotify();
-}));
 
-// ---------- geometry ----------
-const R = 6371000, rad = d => d * Math.PI / 180;
-function toXY(lat, lng, lat0) { return [rad(lng) * R * Math.cos(rad(lat0)), rad(lat) * R]; }
-function distToPath(lat, lng, path) {
-  const p = toXY(lat, lng, lat);
-  let best = Infinity, bestPt = null;
-  const segs = path.length === 1 ? [[path[0], path[0]]] : path.slice(1).map((b, i) => [path[i], b]);
-  for (const [A, B] of segs) {
-    const a = toXY(A[0], A[1], lat), b = toXY(B[0], B[1], lat);
-    const dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy;
-    let t = L2 ? ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    const qx = a[0] + t*dx, qy = a[1] + t*dy, d = Math.hypot(p[0]-qx, p[1]-qy);
-    if (d < best) { best = d; bestPt = [qx, qy]; }
-  }
-  return {d: best, bearing: (Math.atan2(bestPt[0]-p[0], bestPt[1]-p[1]) * 180 / Math.PI + 360) % 360};
+// ---------- theme / map ----------
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => S.theme === "dark" || (S.theme === "auto" && darkMQ.matches);
+const map = L.map("map", {zoomControl:false, preferCanvas:true}).setView([34.05, -118.3], 10);
+const tiles = {
+  light: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),
+  dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {maxZoom:19, subdomains:"abcd", attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'})
+};
+function applyTheme() {
+  const d = isDark();
+  document.documentElement.toggleAttribute("data-dark", d);
+  document.querySelector('meta[name="theme-color"]').content = d ? "#16191e" : "#ffffff";
+  tiles[d ? "light" : "dark"].remove(); tiles[d ? "dark" : "light"].addTo(map);
 }
-const mid = path => { if (path.length === 1) return path[0]; const i = Math.floor((path.length-1)/2), a = path[i], b = path[i+1]; return [(a[0]+b[0])/2, (a[1]+b[1])/2]; };
-function fmtDist(m) {
-  const ft = m * FT;
-  if (ft < 1000) return Math.round(ft / 10) * 10 + " ft";
-  const mi = m / 1609.34;
-  return (mi < 2 ? mi.toFixed(2) : mi < 20 ? mi.toFixed(1) : Math.round(mi)) + " mi";
-}
+darkMQ.addEventListener?.("change", applyTheme);
+applyTheme();
 
-// ---------- map ----------
-const map = L.map("map", {zoomControl:false}).setView([34.05, -118.3], 10);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+// speed camera markers
+const speedLayer = L.layerGroup();
 const bounds = L.latLngBounds([]);
+const mid = p => p.length === 1 ? p[0] : [(p[0][0] + p[p.length-1][0]) / 2, (p[0][1] + p[p.length-1][1]) / 2];
 CAMS.forEach(c => {
   const st = ST[c.status] || ST.soon;
   c.path.forEach(p => bounds.extend(p));
-  if (c.path.length > 1) {
-    L.polyline(c.path, {color:"#fff", weight:12, opacity:.9}).addTo(map);
-    c.line = L.polyline(c.path, {color:st.color, weight:7}).addTo(map);
-  }
-  c.marker = L.marker(mid(c.path), {icon: L.divIcon({className:"", html:`<div class="camicon" style="background:${st.color}">${c.limit || ""}</div>`, iconSize:[28,28], iconAnchor:[14,14]})})
-    .addTo(map).bindPopup(`<b>${esc(c.road)}</b><br>${esc(c.to ? c.from + " to " + c.to : c.from)}<br>${esc(c.city)} · ${st.label}<br>${limTxt(c)}${c.approx ? "<br><i>Approximate location</i>" : ""}`);
+  if (c.path.length > 1) { L.polyline(c.path, {color:"#fff", weight:11, opacity:.9, interactive:false}).addTo(speedLayer); L.polyline(c.path, {color:st.color, weight:6, interactive:false}).addTo(speedLayer); }
+  c.marker = L.marker(mid(c.path), {icon:L.divIcon({className:"", html:`<div class="cm" style="background:${st.color}">${c.limit || ""}</div>`, iconSize:[30,30], iconAnchor:[15,15]}), zIndexOffset:500})
+    .bindPopup(() => `<b>${esc(c.road)}</b><br>${esc(seg(c))}<br>${esc(c.city)} · ${st.label}<br>${c.limit ? `Limit ${c.limit} mph · tickets at ${c.limit + 11}+` : "Tickets at 11+ over the limit"}${c.approx ? "<br><i>Approximate location</i>" : ""}`)
+    .addTo(speedLayer);
 });
-const fitAll = () => map.fitBounds(bounds.pad(0.05), {paddingTopLeft:[0,70], paddingBottomRight:[0,170]});
-fitAll();
+// flock markers (canvas)
+const flockLayer = L.layerGroup();
+const fr = L.canvas({padding:.3});
+const FLOCK_MARKERS = FLOCK.map(([la, lo]) => L.circleMarker([la, lo], {renderer:fr, radius:4, color:"#fff", weight:1.5, fillColor:"#7c5cff", fillOpacity:.95})
+  .bindPopup('<b>Flock camera</b><br>License plate reader (ALPR)<br><span style="opacity:.7">Source: DeFlock / OpenStreetMap</span>').addTo(flockLayer));
+if (S.layerFlock) flockLayer.addTo(map);
+if (S.layerSpeed) speedLayer.addTo(map);
+const zoomStyle = () => { const z = map.getZoom(); map.getContainer().classList.toggle("zlow", z < 12); FLOCK_MARKERS.forEach(m => m.setRadius(z < 11 ? 2.5 : z < 14 ? 4 : 6)); };
+map.on("zoomend", zoomStyle);
+const fitAll = () => map.fitBounds(bounds.pad(0.05), {paddingTopLeft:[0,80], paddingBottomRight:[0,190]});
+fitAll(); zoomStyle();
 
-// ---------- list ----------
-[...new Set(CAMS.map(c => c.city))].sort().forEach(city => $("cityF").insertAdjacentHTML("beforeend", `<option>${esc(city)}</option>`));
-function renderList() {
-  const q = $("q").value.trim().toLowerCase(), city = $("cityF").value;
-  let rows = CAMS.filter(c => (!city || c.city === city) && (!q || (c.road + " " + c.from + " " + c.to).toLowerCase().includes(q)));
-  rows.sort((a, b) => a.dist != null && b.dist != null ? a.dist - b.dist : a.city.localeCompare(b.city) || a.road.localeCompare(b.road));
-  $("camList").innerHTML = rows.map(c => {
-    const st = ST[c.status] || ST.soon;
-    return `<div class="cam" data-id="${c.id}" tabindex="0">
-    <div class="lim"><small>SPEED<br>LIMIT</small><b>${c.limit || "–"}</b></div>
-    <div><b>${esc(c.road)}</b><span>${esc(c.to ? c.from + " to " + c.to : c.from)} · ${esc(c.city)}<br><span class="dot" style="background:${st.color}"></span>${st.label}${c.dist != null ? " · " + fmtDist(c.dist) + " away" : ""}</span></div></div>`;
-  }).join("") || '<p class="note">No cameras match.</p>';
+// settings UI
+const SW = ["voice","beep","vibrate","soon","flockAlerts","heading","overWarn","awake","layerSpeed","layerFlock"];
+SW.forEach(k => { $(k).checked = !!S[k]; $(k).addEventListener("change", e => { S[k] = e.target.checked; save(); onSetting(k); }); });
+function onSetting(k) {
+  if (k === "layerSpeed") S.layerSpeed ? speedLayer.addTo(map) : speedLayer.remove();
+  if (k === "layerFlock") S.layerFlock ? flockLayer.addTo(map) : flockLayer.remove();
+  if (k === "awake") S.awake && watchId !== null ? keepAwake() : releaseWake();
+  if (k === "soon" || k === "heading") fired.clear();
 }
-$("q").addEventListener("input", renderList);
-$("cityF").addEventListener("change", renderList);
-function openCam(el) {
-  const c = CAMS.find(x => x.id == el.dataset.id);
-  $("listDlg").close(); follow = false;
-  if (c.line) map.fitBounds(c.line.getBounds().pad(1.5)); else map.setView(c.path[0], 16);
-  c.marker.openPopup();
-}
-$("camList").addEventListener("click", e => { const el = e.target.closest(".cam"); if (el) openCam(el); });
-$("camList").addEventListener("keydown", e => { const el = e.target.closest(".cam"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCam(el); } });
-$("listBtn").addEventListener("click", () => { renderList(); $("listDlg").showModal(); });
-$("setBtn").addEventListener("click", () => $("setDlg").showModal());
+$("theme").value = S.theme;
+$("theme").addEventListener("change", e => { S.theme = e.target.value; save(); applyTheme(); });
+$("thresholds").innerHTML = THRESH.map(t => `<label><input type="checkbox" value="${t.m}" ${S.th.includes(t.m) ? "checked" : ""}>${t.label}</label>`).join("");
+$("thresholds").addEventListener("change", () => {
+  S.th = [...$("thresholds").querySelectorAll("input:checked")].map(i => +i.value);
+  if (!S.th.length) { S.th = [152]; $("thresholds").querySelector('input[value="152"]').checked = true; }
+  save(); fired.clear();
+});
+
+const counts = CAMS.reduce((a, c) => (a[c.status] = (a[c.status] || 0) + 1, a), {});
+const idleStatus = `${CAMS.length} speed · ${FLOCK.length.toLocaleString()} Flock cameras`;
+$("speedCount").textContent = `${CAMS.length} cameras · ${counts.ticketing || 0} issuing tickets`;
+$("flockCount").textContent = `${FLOCK.length.toLocaleString()} in LA County`;
+$("status").textContent = idleStatus;
+$("about").textContent = `Speed cameras: ${CAMS.length} in Los Angeles, Long Beach, Glendale and Malibu, with statuses as last published by each city (checked Dec 24, 2026). Malibu locations are placed at the named PCH cross streets. Flock cameras: ${FLOCK.length.toLocaleString()} crowd-sourced locations from DeFlock (pulled ${window.FLOCK_DATE || ""}); coverage may be incomplete. Version ${VERSION}.`;
+$("changelog").innerHTML = CHANGELOG.map(r => `<li><b>Version ${r.v}</b> <span>· ${r.date}</span><ul>${r.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></li>`).join("");
+
+// ---------- sheets ----------
+const open = id => { const d = $(id); if (!d.open) d.showModal(); };
+$("layersBtn").addEventListener("click", () => open("layersDlg"));
+$("setBtn").addEventListener("click", () => { refreshNotifUI(); open("setDlg"); });
+$("setupBtn").addEventListener("click", () => { $("setDlg").close(); openSetup(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 
-// ---------- alerts ----------
-let actx = null;
-function unlockAudio() {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e) {}
+// list
+const cities = ["All", ...new Set(CAMS.map(c => c.city))];
+let cityF = "All";
+$("cityTabs").innerHTML = cities.map(c => `<button aria-pressed="${c === "All"}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+$("cityTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cityF = b.dataset.c; $("cityTabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderList(); });
+$("search").addEventListener("input", renderList);
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = CAMS.filter(c => (cityF === "All" || c.city === cityF) && (!q || `${c.road} ${c.from} ${c.to}`.toLowerCase().includes(q)))
+    .sort((a, b) => a.dist != null && b.dist != null ? a.dist - b.dist : a.city.localeCompare(b.city) || a.road.localeCompare(b.road));
+  $("camList").innerHTML = rows.map(c => { const st = ST[c.status] || ST.soon; return `<div class="cam" data-id="${c.id}" tabindex="0" role="button">
+    <div class="lim"><small>SPEED<br>LIMIT</small><b>${c.limit || "–"}</b></div>
+    <div class="t"><b>${esc(c.road)}</b><span>${esc(seg(c))} · ${esc(c.city)}</span><br><span class="chip"><i style="background:${st.color}"></i>${st.label}</span></div>
+    ${c.dist != null ? `<div class="d">${fmtDist(c.dist)}</div>` : ""}</div>`; }).join("") || '<p class="note">No cameras match.</p>';
 }
-function beep() {
-  if (!S.beep || !actx) return;
+function openCam(el) { const c = CAMS.find(x => x.id == el.dataset.id); $("listDlg").close(); follow = false; map.setView(mid(c.path), 16); c.marker.openPopup(); }
+$("camList").addEventListener("click", e => { const el = e.target.closest(".cam"); if (el) openCam(el); });
+$("camList").addEventListener("keydown", e => { const el = e.target.closest(".cam"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCam(el); } });
+$("listBtn").addEventListener("click", () => { renderList(); open("listDlg"); });
+
+// ---------- geometry ----------
+const rad = d => d * Math.PI / 180, R = 6371000;
+const xy = (la, lo, la0) => [rad(lo) * R * Math.cos(rad(la0)), rad(la) * R];
+function distTo(la, lo, path) {
+  const p = xy(la, lo, la); let best = Infinity, bp = null;
+  const segs = path.length === 1 ? [[path[0], path[0]]] : path.slice(1).map((b, i) => [path[i], b]);
+  for (const [A, B] of segs) {
+    const a = xy(A[0], A[1], la), b = xy(B[0], B[1], la), dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy;
+    const t = L2 ? Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L2)) : 0;
+    const qx = a[0] + t*dx, qy = a[1] + t*dy, d = Math.hypot(p[0]-qx, p[1]-qy);
+    if (d < best) { best = d; bp = [qx, qy]; }
+  }
+  return {d:best, brg:(Math.atan2(bp[0]-p[0], bp[1]-p[1]) * 180 / Math.PI + 360) % 360};
+}
+function fmtDist(m) { const ft = m * FT; if (ft < 1000) return Math.max(10, Math.round(ft / 10) * 10) + " ft"; const mi = m / MI; return (mi < 10 ? mi.toFixed(1) : Math.round(mi)) + " mi"; }
+
+// ---------- sound / voice / notifications ----------
+let actx = null;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e) {} }
+function tone(freqs, type = "sine", gap = .18, len = .16, vol = .3) {
+  if (S.muted || !S.beep || !actx) return;
   const t = actx.currentTime;
-  [0, .25, .5].forEach((o, i) => {
-    const osc = actx.createOscillator(), g = actx.createGain();
-    osc.type = "square"; osc.frequency.value = i === 2 ? 1320 : 880;
-    g.gain.setValueAtTime(.0001, t+o); g.gain.exponentialRampToValueAtTime(.35, t+o+.02); g.gain.exponentialRampToValueAtTime(.0001, t+o+.2);
-    osc.connect(g).connect(actx.destination); osc.start(t+o); osc.stop(t+o+.22);
-  });
+  freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t + i*gap); g.gain.exponentialRampToValueAtTime(vol, t + i*gap + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i*gap + len);
+    o.connect(g).connect(actx.destination); o.start(t + i*gap); o.stop(t + i*gap + len + .02); });
 }
 function speak(text) {
-  if (!S.voice || !("speechSynthesis" in window)) return;
+  if (S.muted || !S.voice || !("speechSynthesis" in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u); } catch(e) {}
 }
-async function askNotify() {
-  if (!("Notification" in window)) return;
-  if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch(e) {} }
+function vibrate(p) { if (S.vibrate && !S.muted) try { navigator.vibrate && navigator.vibrate(p); } catch(e) {} }
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function notifStatus() {
+  if (!("Notification" in window)) return isIOS && !standalone ? "home" : "none";
+  return Notification.permission;
 }
+const NTEXT = {granted:["Allowed", "ok"], denied:["Blocked. Turn them on for this site in your phone's settings.", "bad"], default:["Not allowed yet", ""], home:["On iPhone, add the app to your Home Screen first, then allow here.", ""], none:["Not supported in this browser", ""]};
+function refreshNotifUI() {
+  const s = notifStatus(), [txt, cls] = NTEXT[s];
+  for (const [st, btn] of [["notifState","notifBtn"],["notifState2","notifBtn2"]]) { $(st).textContent = txt; $(st).className = cls; $(btn).hidden = s !== "default"; }
+  $("stepNotif").classList.toggle("done", s === "granted");
+  $("stepHome").classList.toggle("done", standalone);
+  if (standalone) $("homeState").textContent = "Done. You're using the Home Screen app.";
+}
+async function askNotify() {
+  if (!("Notification" in window) || Notification.permission !== "default") { refreshNotifUI(); return; }
+  try { await Notification.requestPermission(); } catch(e) {}
+  refreshNotifUI();
+  if (Notification.permission === "granted") notify("Notifications are on", "Camera alerts will show up here.");
+}
+$("notifBtn").addEventListener("click", askNotify);
+$("notifBtn2").addEventListener("click", askNotify);
 async function notify(title, body) {
-  if (!S.notif || !("Notification" in window) || Notification.permission !== "granted") return;
+  if (S.muted || !("Notification" in window) || Notification.permission !== "granted") return;
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) reg.showNotification(title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"speedcam", renotify:true, vibrate:[300,100,300]});
+    if (reg) await reg.showNotification(title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"speedcam", renotify:true, vibrate:[300,100,300]});
     else new Notification(title, {body, icon:"icon-192.png"});
   } catch(e) {}
 }
-const sayRoad = r => r.replace(/^([NSEW]) /, (m, d) => ({N:"North ",S:"South ",E:"East ",W:"West "}[d]))
-  .replace(/\bBlvd\b|\bBl\b/,"Boulevard").replace(/\bAve\b/,"Avenue").replace(/\bRd\b/,"Road").replace(/\bDr\b/,"Drive").replace(/\bSt\b/,"Street").replace(/\bHwy\b/,"Highway");
+function setMute(m) {
+  S.muted = m; save();
+  $("muteBtn").innerHTML = `<svg><use href="#${m ? "i-mute" : "i-vol"}"/></svg>`;
+  $("muteBtn").classList.toggle("active", m);
+  $("muteBtn").setAttribute("aria-label", m ? "Unmute sound" : "Mute sound");
+  if (m) try { speechSynthesis.cancel(); } catch(e) {}
+}
+$("muteBtn").addEventListener("click", () => { unlockAudio(); setMute(!S.muted); });
+setMute(S.muted);
+
+// ---------- alerts ----------
 let alertTimer = 0;
-function fireAlert(c, dist) {
-  const st = ST[c.status] || ST.soon;
-  const title = `Speed camera ${dist < 20 ? "here" : "in " + fmtDist(dist)}`;
-  const body = `${name(c)}. ${c.limit ? "Limit " + c.limit + " mph. " : ""}${st.label}.`;
-  $("alertT").textContent = title; $("alertS").textContent = body;
-  const a = $("alert"); a.className = st.cls; void a.offsetWidth; a.classList.add("show");
-  clearTimeout(alertTimer); alertTimer = setTimeout(() => a.classList.remove("show"), 9000);
-  beep();
-  speak(`Speed camera ahead on ${sayRoad(c.road)}.${c.limit ? " Limit " + c.limit + "." : ""}`);
-  try { navigator.vibrate && navigator.vibrate([400,150,400]); } catch(e) {}
-  notify(title, body);
+function banner(kind, big, title, body, ms = 8000) {
+  $("alertBig").textContent = big; $("alertT").textContent = title; $("alertS").textContent = body;
+  const a = $("alert"); a.className = kind; void a.offsetWidth; a.classList.add("show");
+  clearTimeout(alertTimer); alertTimer = setTimeout(() => a.classList.remove("show"), ms);
 }
 $("alert").addEventListener("click", () => $("alert").classList.remove("show"));
-$("testBtn").addEventListener("click", async () => { unlockAudio(); await askNotify(); fireAlert(CAMS.find(c => c.status === "ticketing") || CAMS[0], 300); });
+const sayRoad = r => r.replace(/^([NSEW]) /, (m, d) => ({N:"North ",S:"South ",E:"East ",W:"West "})[d])
+  .replace(/\bBlvd\b|\bBl\b/g,"Boulevard").replace(/\bAve\b/g,"Avenue").replace(/\bRd\b/g,"Road").replace(/\bDr\b/g,"Drive").replace(/\bSt\b/g,"Street").replace(/\bHwy\b/g,"Highway");
+function speedAlert(c, t, d) {
+  const st = ST[c.status] || ST.soon;
+  const big = d < 25 ? "Now" : fmtDist(d);
+  banner(c.status, big, `Speed camera · ${c.road}`, `${seg(c)} · ${st.label}${c.limit ? ` · ${c.limit} mph` : ""}`);
+  tone(c.status === "ticketing" ? [880, 880, 1320] : [740, 988], "square");
+  speak(`Speed camera ${t ? "in " + t.say : "ahead"} on ${sayRoad(c.road)}.${c.limit ? " Limit " + c.limit + "." : ""}${c.status === "warning" ? " Warnings only." : c.status === "soon" ? " Not active yet." : ""}`);
+  vibrate([400, 150, 400]);
+  notify(big === "Now" ? "Speed camera here" : `Speed camera in ${big}`, `${c.road} (${seg(c)}). ${c.limit ? "Limit " + c.limit + " mph. " : ""}${st.label}.`);
+}
+function flockAlert(d) {
+  banner("flock", fmtDist(d), "Flock camera", "License plate reader ahead", 5000);
+  tone([660, 880], "sine", .12, .12, .22); vibrate([150]);
+  notify("Flock camera ahead", `License plate reader in ${fmtDist(d)}`);
+}
+$("testBtn").addEventListener("click", () => { unlockAudio(); const c = CAMS.find(x => x.status === "ticketing" && x.limit) || CAMS[0]; $("setDlg").close(); speedAlert(c, THRESH[1], 805); });
+
+// ---------- setup guide ----------
+function openSetup() { refreshNotifUI(); refreshLocUI(); open("setupDlg"); S.onboarded = true; save(); }
+async function refreshLocUI() { try { const p = await navigator.permissions.query({name:"geolocation"}); setLoc(p.state); p.onchange = () => setLoc(p.state); } catch(e) {} }
+function setLoc(state) {
+  $("stepLoc").classList.toggle("done", state === "granted");
+  $("locBtn").hidden = state === "granted";
+  $("locState").textContent = state === "granted" ? "Allowed" : state === "denied" ? "Blocked. Allow location for this site in your phone's settings." : "Needed to know when you're near a camera";
+}
+$("locBtn").addEventListener("click", () => navigator.geolocation.getCurrentPosition(() => setLoc("granted"), e => setLoc(e.code === 1 ? "denied" : "prompt"), {enableHighAccuracy:true, timeout:15000}));
 
 // ---------- tracking ----------
-let watchId = null, meMarker = null, accCircle = null, follow = true, wake = null, last = null;
-const inside = new Set();
-async function keepAwake() {
-  try { if ("wakeLock" in navigator && document.visibilityState === "visible") wake = await navigator.wakeLock.request("screen"); } catch(e) {}
-}
+let watchId = null, me = null, acc = null, follow = true, wake = null, last = null, lastOver = 0;
+const fired = new Map();
+const flockFired = new Set();
+async function keepAwake() { try { if (S.awake && "wakeLock" in navigator && document.visibilityState === "visible") wake = await navigator.wakeLock.request("screen"); } catch(e) {} }
+function releaseWake() { try { wake && wake.release(); } catch(e) {} wake = null; }
 document.addEventListener("visibilitychange", () => { if (watchId !== null && document.visibilityState === "visible") keepAwake(); });
-function headingOk(hd, bearing, d) {
-  if (!S.heading || hd == null || isNaN(hd) || d < 40) return true;
-  return Math.abs(((hd - bearing) + 540) % 360 - 180) < 70;
-}
+const ahead = (hd, brg, d) => !S.heading || hd == null || isNaN(hd) || d < 60 || Math.abs(((hd - brg) + 540) % 360 - 180) < 75;
+
 function onPos(pos) {
-  const {latitude:lat, longitude:lng, accuracy, speed, heading} = pos.coords;
-  const ll = [lat, lng];
-  if (!meMarker) {
-    meMarker = L.marker(ll, {icon: L.divIcon({className:"", html:'<div class="me"></div>', iconSize:[22,22], iconAnchor:[11,11]}), zIndexOffset:1000}).addTo(map);
-    accCircle = L.circle(ll, {radius:accuracy, color:"#1a73e8", weight:1, fillOpacity:.08, interactive:false}).addTo(map);
-    map.setView(ll, 15);
-  } else { meMarker.setLatLng(ll); accCircle.setLatLng(ll).setRadius(accuracy); if (follow) map.panTo(ll); }
+  const {latitude:la, longitude:lo, accuracy, speed, heading} = pos.coords;
+  if (!me) {
+    me = L.marker([la, lo], {icon:L.divIcon({className:"", html:'<div class="me"></div>', iconSize:[22,22], iconAnchor:[11,11]}), zIndexOffset:2000}).addTo(map);
+    acc = L.circle([la, lo], {radius:accuracy, color:"#1a73e8", weight:1, fillOpacity:.08, interactive:false}).addTo(map);
+    map.setView([la, lo], 15);
+  } else { me.setLatLng([la, lo]); acc.setLatLng([la, lo]).setRadius(accuracy); if (follow) map.panTo([la, lo], {animate:true}); }
 
   let hd = heading;
-  if ((hd == null || isNaN(hd)) && last) {
-    const a = toXY(last[0], last[1], lat), b = toXY(lat, lng, lat);
-    if (Math.hypot(b[0]-a[0], b[1]-a[1]) > 8) hd = (Math.atan2(b[0]-a[0], b[1]-a[1]) * 180 / Math.PI + 360) % 360;
-  }
-  last = ll;
+  if (last) {
+    const a = xy(last[0], last[1], la), b = xy(la, lo, la), moved = Math.hypot(b[0]-a[0], b[1]-a[1]);
+    if ((hd == null || isNaN(hd)) && moved > 8) hd = (Math.atan2(b[0]-a[0], b[1]-a[1]) * 180 / Math.PI + 360) % 360;
+    if (moved > 8) last = [la, lo];
+  } else last = [la, lo];
 
-  const r = +S.radius;
-  let nearest = null;
-  CAMS.forEach(c => {
-    const {d, bearing} = distToPath(lat, lng, c.path);
-    c.dist = d;
-    const eligible = S.soon || c.status !== "soon";
-    if (eligible && (!nearest || d < nearest.dist)) nearest = c;
-    if (eligible && !inside.has(c.id) && d <= r && headingOk(hd, bearing, d)) { inside.add(c.id); fireAlert(c, d); }
-    else if (inside.has(c.id) && d > r + 150) inside.delete(c.id);
-  });
+  const ths = THRESH.filter(t => S.th.includes(t.m)).sort((a, b) => b.m - a.m);
+  const maxT = ths.length ? ths[0].m : 152;
+  let near = null;
+  for (const c of CAMS) {
+    const {d, brg} = distTo(la, lo, c.path); c.dist = d;
+    if (!S.soon && c.status === "soon") continue;
+    if (!near || d < near.dist) near = c;
+    if (d > maxT + 250) { fired.delete(c.id); continue; }
+    if (!ahead(hd, brg, d)) continue;
+    const done = fired.get(c.id) || new Set();
+    const crossed = ths.filter(t => d <= t.m && !done.has(t.m));
+    if (crossed.length) { crossed.forEach(t => done.add(t.m)); fired.set(c.id, done); speedAlert(c, crossed[crossed.length - 1], d); }
+  }
+  let flockNear = Infinity;
+  for (let i = 0; i < FLOCK.length; i++) {
+    const f = FLOCK[i];
+    if (Math.abs(f[0] - la) > 0.01 || Math.abs(f[1] - lo) > 0.012) { flockFired.delete(i); continue; }
+    const {d, brg} = distTo(la, lo, [f]); if (d < flockNear) flockNear = d;
+    if (!S.flockAlerts) continue;
+    if (d > 400) { flockFired.delete(i); continue; }
+    if (d <= 152 && !flockFired.has(i) && ahead(hd, brg, d)) { flockFired.add(i); flockAlert(d); }
+  }
 
   const mph = speed != null && !isNaN(speed) && speed >= 0 ? Math.round(speed * 2.23694) : null;
   $("spd").textContent = mph == null ? "--" : mph;
-  if (!nearest) return;
-  const zone = nearest.dist <= 60 ? nearest : null;
-  $("speed").classList.toggle("over", !!(zone && zone.limit && mph != null && mph > zone.limit));
-  $("nearT").textContent = zone ? `At camera: ${nearest.road}` : `Nearest: ${nearest.road}, ${fmtDist(nearest.dist)}`;
-  $("nearS").textContent = `${nearest.to ? nearest.from + " to " + nearest.to : nearest.from} · ${(ST[nearest.status] || ST.soon).label}` + (nearest.limit ? ` · ${nearest.limit} mph` : "") + (accuracy > 60 ? ` · GPS weak (±${Math.round(accuracy*FT)} ft)` : "");
-  $("status").textContent = "Alerts on · tracking";
+  const inZone = near && near.dist <= 150 && near.limit;
+  const over = !!(inZone && mph != null && mph > near.limit);
+  $("gauge").classList.toggle("over", over);
+  if (over && S.overWarn && mph >= near.limit + 5 && Date.now() - lastOver > 20000) {
+    lastOver = Date.now();
+    banner("speed", `${mph}`, "Slow down", `Limit ${near.limit} mph at this camera`, 5000);
+    tone([1200, 1200, 1200], "square", .12, .1, .3); speak(`Slow down. Limit ${near.limit}.`); vibrate([200, 100, 200, 100, 200]);
+  }
+  if (near) {
+    const st = ST[near.status] || ST.soon;
+    $("dist").textContent = near.dist <= 40 ? "At camera" : fmtDist(near.dist);
+    $("road").textContent = near.road;
+    $("sub").innerHTML = `<span class="chip"><i style="background:${st.color}"></i>${st.label}</span>${near.limit ? `<span>${near.limit} mph</span>` : ""}<span>${esc(seg(near))}</span>`;
+  }
+  const extra = [];
+  if (flockNear < Infinity) extra.push(`Flock ${fmtDist(flockNear)}`);
+  if (accuracy > 60) extra.push(`GPS ±${Math.round(accuracy * FT)} ft`);
+  $("status").textContent = ["Alerts on", ...extra].join(" · ");
 }
 function onErr(err) {
-  const msg = err.code === 1 ? "Location permission denied. Allow location for this site in your browser settings." : err.code === 2 ? "Can't get a GPS fix right now." : "Location timed out, still trying.";
-  $("nearT").textContent = "Location problem"; $("nearS").textContent = msg;
+  $("dist").textContent = "No GPS";
+  $("road").textContent = err.code === 1 ? "Location is blocked" : "Looking for GPS signal…";
+  $("sub").textContent = err.code === 1 ? "Allow location for this site in your phone's settings" : "Still trying";
 }
 function start() {
-  if (!("geolocation" in navigator)) { onErr({code:2}); return; }
-  if (!window.isSecureContext) { $("nearT").textContent = "Needs a secure (https) link"; $("nearS").textContent = "Open the app from its https address so your phone will share location."; return; }
-  unlockAudio(); askNotify(); keepAwake();
-  if (S.voice && "speechSynthesis" in window) { try { speechSynthesis.speak(new SpeechSynthesisUtterance("Speed camera alerts on.")); } catch(e) {} }
-  watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:2000, timeout:20000});
+  if (!("geolocation" in navigator)) return onErr({code:2});
+  if (!window.isSecureContext) { $("road").textContent = "Open the https link to use GPS"; return; }
+  unlockAudio(); keepAwake();
+  if (!S.muted && S.voice && "speechSynthesis" in window) try { speechSynthesis.speak(new SpeechSynthesisUtterance("Camera alerts on.")); } catch(e) {}
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:1500, timeout:20000});
   follow = true;
-  $("start").textContent = "Stop alerts"; $("start").classList.add("on");
-  $("nearT").textContent = "Finding your location…"; $("nearS").textContent = "Allow location access when asked.";
+  $("start").classList.add("on"); $("start").innerHTML = '<svg><use href="#i-stop"/></svg><span>Stop</span>';
+  $("dist").textContent = "Locating…"; $("road").textContent = "Allow location if asked"; $("sub").textContent = "";
+  if (notifStatus() === "default") askNotify();
 }
 function stop() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  watchId = null; inside.clear();
-  try { wake && wake.release(); } catch(e) {} wake = null;
-  $("start").textContent = "Start alerts"; $("start").classList.remove("on");
-  $("status").textContent = "Alerts off"; $("nearT").textContent = "Alerts are off"; $("nearS").textContent = "Tap Start to track your location.";
+  watchId = null; fired.clear(); flockFired.clear(); releaseWake();
+  $("start").classList.remove("on"); $("start").innerHTML = '<svg><use href="#i-play"/></svg><span>Start</span>';
+  $("dist").textContent = "Paused"; $("road").textContent = "Tap Start to resume alerts"; $("sub").textContent = "";
+  $("status").textContent = idleStatus;
 }
 $("start").addEventListener("click", () => watchId === null ? start() : stop());
-$("centerBtn").addEventListener("click", () => { follow = true; if (meMarker) map.setView(meMarker.getLatLng(), 15); else fitAll(); });
+$("centerBtn").addEventListener("click", () => { follow = true; if (me) map.setView(me.getLatLng(), 16); else fitAll(); });
 map.on("dragstart", () => { follow = false; });
 
+refreshNotifUI();
+if (!S.onboarded) setTimeout(openSetup, 600);
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
