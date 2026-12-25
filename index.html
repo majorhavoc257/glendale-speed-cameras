@@ -125,6 +125,7 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;padding:0 
 
 /* map markers */
 .me{width:22px;height:22px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 7px rgba(26,115,232,.25),0 2px 6px rgba(0,0,0,.4)}
+[data-dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
 .zlow .cm{width:14px;height:14px;font-size:0;border-width:2px}
 .cm{transition:width .15s,height .15s;width:30px;height:30px;border-radius:50%;border:3px solid #fff;display:grid;place-content:center;color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .leaflet-popup-content-wrapper{border-radius:14px;background:var(--bg);color:var(--ink)}
@@ -258,8 +259,9 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;padding:0 
 <script src="flock.js"></script>
 <script>
 {
-const VERSION = "2.0";
+const VERSION = "2.0.1";
 const CHANGELOG = [
+  {v:"2.0.1", date:"Dec 24, 2026", items:["Fixed the \"API key required\" watermark on the dark map. Both themes now use free OpenStreetMap tiles."]},
   {v:"2.0", date:"Dec 24, 2026", items:[
     "All-new, cleaner design with a simple drive panel",
     "Warn at several distances: 1 mile, ½ mile, ¼ mile, 1,000 ft and 500 ft",
@@ -297,15 +299,12 @@ const save = () => { try { localStorage.setItem("gsc-settings", JSON.stringify(S
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => S.theme === "dark" || (S.theme === "auto" && darkMQ.matches);
 const map = L.map("map", {zoomControl:false, preferCanvas:true}).setView([34.05, -118.3], 10);
-const tiles = {
-  light: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),
-  dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {maxZoom:19, subdomains:"abcd", attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'})
-};
+// One keyless OpenStreetMap layer; dark mode is a CSS filter on the tile pane (no API key needed).
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 function applyTheme() {
   const d = isDark();
   document.documentElement.toggleAttribute("data-dark", d);
   document.querySelector('meta[name="theme-color"]').content = d ? "#16191e" : "#ffffff";
-  tiles[d ? "light" : "dark"].remove(); tiles[d ? "dark" : "light"].addTo(map);
 }
 darkMQ.addEventListener?.("change", applyTheme);
 applyTheme();
